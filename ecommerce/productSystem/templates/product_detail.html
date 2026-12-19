@@ -1,72 +1,60 @@
-{% load static %}<!doctype html>
+{% load static %}
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{{ product.name }} — Everyday Goods</title>
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet" />
-    <link rel="stylesheet" href="{% static 'css/product.css' %}" />
-  </head>
-  <body>
-    {% include 'partials/toasts.html' %}
-    <header class="topbar">
-      <a class="brand" href="{% url 'products_list' %}"
-        ><span class="brand-mark">e</span> everyday<span class="brand-light">goods</span></a
-      ><a class="bag-link" href="{% url 'cart_detail' %}">Your cart ↗</a>
-    </header>
-    <main class="detail-page">
-      <a class="back-link" href="{% url 'products_list' %}">← Back to collection</a>
-      <article class="detail-layout">
-        <div class="detail-image">
-          {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" />{%
-          else %}<img
-            src="https://placehold.co/900x760/E8EDE4/49634A?text={{ product.name|urlencode }}"
-            alt="{{ product.name }}" />{% endif %}
-        </div>
-        <div class="detail-copy">
-          <p class="eyebrow"><span class="eyebrow-line"></span> A THOUGHTFUL FIND</p>
-          <h1>{{ product.name }}</h1>
-          <p class="detail-price">₦{{ product.price|floatformat:2 }}</p>
-          <p class="detail-description">{{ product.description }}</p>
-          {% if product.color %}
-          <div class="product-color"><span class="color-swatch"></span>{{ product.color }}</div>
-          {% endif %}
-          <p class="detail-stock">
-            <span class="stock-dot{% if product.quantity == 0 %} sold-out{% endif %}"></span>{% if
-            product.quantity %}{{ product.quantity }} available{% else %}Currently unavailable{%
-            endif %}
-          </p>
-          <form method="post" action="{% url 'cart_add' product.pk %}">
-            {% csrf_token %}<input type="hidden" name="next" value="cart_detail" /><button
-              class="button button-primary detail-add"
-              type="submit"
-              {%
-              if
-              product.quantity=""
-              ="0"
-              %}disabled{%
-              endif
-              %}>
-              Add to cart <span>→</span>
-            </button>
-          </form>
-          {% if user.is_staff %}
-          <div class="detail-management">
-            <a class="button button-secondary" href="{% url 'product_update' product.pk %}"
-              >Edit product</a
-            ><a class="delete-link" href="{% url 'product_delete' product.pk %}">Delete</a>
-          </div>
-          {% endif %}
-        </div>
-      </article>
-    </main>
-    <footer class="site-footer">
-      <a class="brand footer-brand" href="{% url 'products_list' %}"
-        ><span class="brand-mark">e</span> everyday<span class="brand-light">goods</span></a
-      ><span>Made for the everyday moments.</span
-      ><a class="back-top" href="{% url 'cart_detail' %}">View cart →</a>
-    </footer>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ product.name }} - Everyday Goods</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/product.css' %}">
+</head>
+<body>
+{% include 'partials/toasts.html' %}
+<header class="topbar">
+  <a class="brand" href="{% url 'products_list' %}"><span class="brand-mark">e</span> everyday<span class="brand-light">goods</span></a>
+  <a class="bag-link" href="{% url 'cart_detail' %}">Your cart</a>
+</header>
+<main class="detail-page">
+  <a class="back-link" href="{% url 'products_list' %}">Back to collection</a>
+  <article class="detail-layout">
+    <div class="detail-image">
+      {% if product.image %}
+        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+      {% else %}
+        <img src="https://placehold.co/900x760/E8EDE4/49634A?text={{ product.name|urlencode }}" alt="{{ product.name }}">
+      {% endif %}
+    </div>
+    <div class="detail-copy">
+      <p class="eyebrow"><span class="eyebrow-line"></span> A THOUGHTFUL FIND</p>
+      <h1>{{ product.name }}</h1>
+      <p class="detail-price">&#8358;{{ product.price|floatformat:2 }}</p>
+      <p class="detail-description">{{ product.description }}</p>
+      {% if product.color %}<div class="product-color"><span class="color-swatch" style="background-color: {{ product.color }}"></span>{{ product.color }}</div>{% endif %}
+      <p class="detail-stock"><span class="stock-dot{% if product.quantity == 0 %} sold-out{% endif %}"></span>
+        {% if product.quantity > 0 %}{{ product.quantity }} available{% else %}Currently unavailable{% endif %}
+      </p>
+      <form method="post" action="{% url 'cart_add' product.pk %}">
+        {% csrf_token %}<input type="hidden" name="next" value="{% url 'cart_detail' %}">
+        {% if product.quantity > 0 %}
+          <button class="button button-primary detail-add" type="submit">Add to cart <span>&#8594;</span></button>
+        {% else %}
+          <button class="button button-primary detail-add" type="button" disabled>Out of stock</button>
+        {% endif %}
+      </form>
+      {% if user.is_staff %}
+      <div class="detail-management">
+        <a class="button button-secondary" href="{% url 'product_update' product.pk %}">Edit product</a>
+        <a class="delete-link" href="{% url 'product_delete' product.pk %}">Delete</a>
+      </div>
+      {% endif %}
+    </div>
+  </article>
+</main>
+<footer class="site-footer">
+  <a class="brand footer-brand" href="{% url 'products_list' %}"><span class="brand-mark">e</span> everyday<span class="brand-light">goods</span></a>
+  <span>Made for the everyday moments.</span><a class="back-top" href="{% url 'cart_detail' %}">View cart</a>
+</footer>
+</body>
 </html>
