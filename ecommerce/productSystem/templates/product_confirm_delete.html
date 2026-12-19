@@ -1,0 +1,35 @@
+{% load static %}<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Delete {{ product.name }} — Everyday Goods</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'css/product.css' %}" />
+  </head>
+  <body>
+    {% include 'partials/toasts.html' %}
+    <header class="topbar">
+      <a class="brand" href="{% url 'products_list' %}"
+        ><span class="brand-mark">e</span> everyday<span class="brand-light">goods</span></a
+      ><a class="bag-link" href="{% url 'cart_detail' %}">View cart</a>
+    </header>
+    <main class="confirm-page">
+      <span class="confirm-icon">!</span>
+      <p class="eyebrow">REMOVE FROM COLLECTION</p>
+      <h1>Delete {{ product.name }}?</h1>
+      <p>
+        This will permanently remove this product from your collection. This action can’t be undone.
+      </p>
+      <form method="post">
+        {% csrf_token %}<a
+          class="button button-secondary"
+          href="{% url 'product_detail' product.pk %}"
+          >Keep product</a
+        ><button class="button button-danger" type="submit">Yes, delete product</button>
+      </form>
+    </main>
+  </body>
+</html>

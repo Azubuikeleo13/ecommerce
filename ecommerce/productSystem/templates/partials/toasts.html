@@ -1,0 +1,37 @@
+{% if messages or form.errors %}
+<div class="toast-stack" role="status" aria-live="polite" aria-atomic="false">
+  {% for message in messages %}
+  <div class="toast toast-{{ message.tags|default:'info' }}" data-toast>
+    <span class="toast-mark" aria-hidden="true"
+      >{% if 'success' in message.tags %}&#10003;{% elif 'warning' in message.tags %}!{% elif
+      'error' in message.tags %}&#215;{% else %}i{% endif %}</span
+    >
+    <p>{{ message }}</p>
+    <button class="toast-close" type="button" aria-label="Dismiss message">&#215;</button
+    ><span class="toast-progress"></span>
+  </div>
+  {% endfor %} {% if form.errors %}
+  <div class="toast toast-error" data-toast>
+    <span class="toast-mark" aria-hidden="true">!</span>
+    <p>Please check the form and correct the highlighted fields.</p>
+    <button class="toast-close" type="button" aria-label="Dismiss message">&#215;</button
+    ><span class="toast-progress"></span>
+  </div>
+  {% endif %}
+</div>
+<script>
+  document.querySelectorAll("[data-toast]").forEach(function (toast) {
+    var close = function () {
+      if (toast.dataset.closing) return;
+      toast.dataset.closing = "true";
+      toast.classList.add("toast-leaving");
+      window.setTimeout(function () {
+        toast.remove();
+      }, 240);
+    };
+    var button = toast.querySelector(".toast-close");
+    if (button) button.addEventListener("click", close);
+    window.setTimeout(close, 5200);
+  });
+</script>
+{% endif %}

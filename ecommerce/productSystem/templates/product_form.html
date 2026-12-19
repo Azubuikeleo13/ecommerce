@@ -1,0 +1,55 @@
+{% load static %}<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ page_title }} — Everyday Goods</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'css/product.css' %}" />
+  </head>
+  <body>
+    {% include 'partials/toasts.html' %}
+    <header class="topbar">
+      <a class="brand" href="{% url 'products_list' %}"
+        ><span class="brand-mark">e</span> everyday<span class="brand-light">goods</span></a
+      ><a class="bag-link" href="{% url 'cart_detail' %}">View cart ↗</a>
+    </header>
+    <main class="form-page">
+      <a class="back-link" href="{% url 'products_list' %}">← Back to collection</a>
+      <div class="form-heading">
+        <p class="eyebrow"><span class="eyebrow-line"></span> THE COLLECTION</p>
+        <h1>{{ page_title }}</h1>
+        <p>Add the details below to keep your collection up to date.</p>
+      </div>
+      <form class="product-form" method="post" enctype="multipart/form-data">
+        {% csrf_token %} {% if form.non_field_errors %}
+        <div class="form-errors">{{ form.non_field_errors }}</div>
+        {% endif %} {% for field in form %}
+        <div class="form-field{% if field.name == 'description' %} field-wide{% endif %}">
+          <label for="{{ field.id_for_label }}"
+            >{{ field.label }}{% if field.field.required %}<span class="required-mark">*</span>{%
+            endif %}</label
+          >{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% for
+          error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        </div>
+        {% endfor %}
+        <div class="form-buttons">
+          <a
+            class="button button-secondary"
+            href="{% if product %}{% url 'product_detail' product.pk %}{% else %}{% url 'products_list' %}{% endif %}"
+            >Cancel</a
+          ><button class="button button-primary" type="submit">
+            {{ submit_label }} <span>→</span>
+          </button>
+        </div>
+      </form>
+    </main>
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="{% url 'products_list' %}"
+        ><span class="brand-mark">e</span> everyday<span class="brand-light">goods</span></a
+      ><span>Made for the everyday moments.</span>
+    </footer>
+  </body>
+</html>

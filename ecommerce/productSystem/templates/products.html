@@ -1,0 +1,131 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/product.css' %}">
+  <title>Everyday Goods - Shop</title>
+</head>
+<body>
+{% include 'partials/toasts.html' %}
+<header class="topbar">
+  <a class="brand" href="{% url 'products_list' %}"><span class="brand-mark">e</span> everyday<span class="brand-light">goods</span></a>
+  <div class="topbar-note"><span class="status-dot"></span> Thoughtful finds for everyday life</div>
+  <nav class="header-actions">
+    {% if user.is_staff %}
+      <a class="header-action" href="{% url 'product_create' %}">Add product</a>
+    {% endif %}
+    <a class="bag-link" href="{% url 'cart_detail' %}">Cart <span class="cart-count">{{ cart_count|default:0 }}</span></a>
+    {% if user.is_authenticated %}
+      <span class="account-name">{{ user.username }}</span>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="auth-nav-button" type="submit">Sign out</button></form>
+    {% else %}
+      <a class="auth-nav-button" href="{% url 'login' %}">Sign in</a>
+      <a class="header-action" href="{% url 'register' %}">Join</a>
+    {% endif %}
+  </nav>
+</header>
+<main id="top">
+  <section class="hero" aria-labelledby="page-title">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="eyebrow-line"></span> THE GOOD STUFF, IN ONE PLACE</p>
+      <h1 id="page-title">Better things.<br><span>Everyday.</span></h1>
+      <p class="hero-description">Useful, well-made essentials chosen to make your daily routine a little more enjoyable.</p>
+      <a class="hero-link" href="#catalog">Find your next favorite <span aria-hidden="true">&#8595;</span></a>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-sun"></div>
+      <div class="art-label">A little<br>more lovely</div><div class="art-spark spark-one">&#10043;</div>
+      <div class="art-spark spark-two">&#10043;</div><div class="art-caption">MADE FOR YOUR EVERYDAY <span>&#10022;</span></div>
+    </div>
+  </section>
+  <section class="catalog" id="catalog" aria-labelledby="catalog-title">
+    <div class="section-heading">
+      <div><p class="eyebrow"><span class="eyebrow-line"></span> THE COLLECTION</p><h2 id="catalog-title">Good things, <em>right this way.</em></h2></div>
+      <p class="item-count">{{ products|length }} <span>thoughtful finds</span></p>
+    </div>
+    <form class="catalog-controls" method="get" action="{% url 'products_list' %}">
+      <label class="search-box">
+        <span aria-hidden="true">&#9906;</span>
+        <input type="search" name="q" value="{{ query }}" placeholder="Search the collection" aria-label="Search products">
+        <button type="submit">Search</button>
+      </label>
+      <label class="sort-box"><span>Sort by</span>
+        <select name="sort" data-selected-sort="{{ sort }}" onchange="this.form.submit()">
+          <option value="name">Name, A-Z</option>
+          <option value="price_asc">Price: low to high</option>
+          <option value="price_desc">Price: high to low</option>
+          <option value="newest">Newest</option>
+        </select>
+      </label>
+    </form>
+    {% if products %}
+      <div class="product-grid">
+      {% for product in products %}
+        <article class="product-card">
+          <a class="product-visual" href="{% url 'product_detail' product.pk %}" aria-label="View {{ product.name }}">
+            {% if product.image %}
+              <img class="product-image" src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+            {% else %}
+              <img class="product-image placeholder-image" src="https://placehold.co/720x560/E8EDE4/49634A?text={{ product.name|urlencode }}" alt="{{ product.name }}" loading="lazy">
+            {% endif %}
+            <span class="product-index">No. {{ forloop.counter|stringformat:'02d' }}</span>
+            {% if forloop.first %}<span class="product-badge">A GOOD PICK</span>{% endif %}
+          </a>
+          <div class="product-info">
+            <div class="product-title-row">
+              <h3><a href="{% url 'product_detail' product.pk %}">{{ product.name }}</a></h3>
+              <span class="price">&#8358;{{ product.price|floatformat:2 }}</span>
+            </div>
+            <p class="product-description">{{ product.description }}</p>
+            {% if product.color %}
+              <div class="product-color"><span class="color-swatch" style="background-color: {{ product.color }}"></span>{{ product.color }}</div>
+            {% endif %}
+            <div class="product-footer">
+              <span class="stock">
+                <span class="stock-dot{% if product.quantity == 0 %} sold-out{% endif %}"></span>
+                {% if product.quantity > 0 %}{{ product.quantity }} in stock{% else %}Currently unavailable{% endif %}
+              </span>
+              <div class="card-actions">
+                {% if user.is_staff %}<a class="view-link" href="{% url 'product_update' product.pk %}">Edit</a>{% endif %}
+                <form method="post" action="{% url 'cart_add' product.pk %}">
+                  {% csrf_token %}<input type="hidden" name="next" value="cart_detail">
+                  {% if product.quantity > 0 %}
+                    <button class="add-cart" type="submit">Add to cart</button>
+                  {% else %}
+                    <button class="add-cart" type="button" disabled>Out of stock</button>
+                  {% endif %}
+                </form>
+              </div>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <span class="empty-icon">&#10043;</span>
+        {% if query %}<h3>No matching finds.</h3><p>Try a different search or clear your filters.</p>
+        {% else %}<h3>Good things are on the way.</h3><p>There aren't any products here just yet. Check back soon.</p>{% endif %}
+        {% if query %}<a class="button button-secondary" href="{% url 'products_list' %}">Clear search</a>
+        {% elif user.is_staff %}<a class="button button-primary" href="{% url 'product_create' %}">Add your first product</a>{% endif %}
+      </div>
+    {% endif %}
+  </section>
+</main>
+<footer class="site-footer">
+  <a class="brand footer-brand" href="{% url 'products_list' %}"><span class="brand-mark">e</span> everyday<span class="brand-light">goods</span></a>
+  <span>Made for the everyday moments.</span><a href="#top" class="back-top">Back to top &#8593;</a>
+</footer>
+<script>
+  document.querySelectorAll('[data-selected-sort]').forEach(function (select) {
+    select.value = select.dataset.selectedSort;
+  });
+</script>
+</body>
+</html>

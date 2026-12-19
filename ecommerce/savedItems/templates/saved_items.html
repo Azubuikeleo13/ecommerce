@@ -1,0 +1,58 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/product.css' %}">
+  <title>Saved for later - Everyday Goods</title>
+</head>
+<body>
+{% include 'partials/toasts.html' %}
+<header class="topbar">
+  <a class="brand" href="{% url 'products_list' %}"><span class="brand-mark">e</span> everyday<span class="brand-light">goods</span></a>
+  <div class="topbar-note"><span class="status-dot"></span> Your little list of lovely things</div>
+  <nav class="header-actions"><a class="header-action" href="{% url 'products_list' %}">Keep browsing</a><a class="bag-link" href="{% url 'cart_detail' %}">Cart <span class="cart-count">{{ cart_count|default:0 }}</span></a></nav>
+</header>
+<main class="saved-page">
+  <section class="saved-hero">
+    <div><p class="eyebrow"><span class="eyebrow-line"></span> YOUR PERSONAL COLLECTION</p><h1>Saved for <em>later.</em></h1><p>All the things you liked, together in one place.</p></div>
+    <div class="saved-count"><span>{{ saved_items|length }}</span><small>saved<br>finds</small></div>
+  </section>
+  {% if saved_items %}
+  <section class="saved-grid" aria-label="Your saved products">
+    {% for saved_item in saved_items %}
+    <article class="saved-card">
+      <a class="saved-card-image" href="{% url 'product_detail' saved_item.product.pk %}" aria-label="View {{ saved_item.product.name }}">
+        {% if saved_item.product.image %}
+          <img src="{{ saved_item.product.image.url }}" alt="{{ saved_item.product.name }}" loading="lazy">
+        {% else %}
+          <img src="https://placehold.co/720x560/E8EDE4/49634A?text={{ saved_item.product.name|urlencode }}" alt="{{ saved_item.product.name }}" loading="lazy">
+        {% endif %}
+        <span class="saved-date">Saved {{ saved_item.createdAt|date:'M j' }}</span>
+      </a>
+      <div class="saved-card-content">
+        <div class="saved-title-row"><h2><a href="{% url 'product_detail' saved_item.product.pk %}">{{ saved_item.product.name }}</a></h2><strong>&#8358;{{ saved_item.product.price|floatformat:2 }}</strong></div>
+        <p>{{ saved_item.product.description|truncatewords:18 }}</p>
+        {% if saved_item.product.color %}<span class="saved-color"><i style="background-color: {{ saved_item.product.color }}"></i>{{ saved_item.product.color }}</span>{% endif %}
+        <div class="saved-actions">
+          <form method="post" action="{% url 'cart_add' saved_item.product.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'saved_list' %}">
+            {% if saved_item.product.quantity > 0 %}<button type="submit" class="button button-primary">Add to cart <span>&#8594;</span></button>{% else %}<button type="button" class="button button-primary" disabled>Out of stock</button>{% endif %}
+          </form>
+          <form method="post" action="{% url 'saved_remove' saved_item.pk %}">{% csrf_token %}<button class="saved-remove" type="submit" aria-label="Remove {{ saved_item.product.name }} from saved items">Remove</button></form>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+  {% else %}
+  <section class="saved-empty"><span aria-hidden="true">&#9825;</span><p class="eyebrow">ROOM FOR A FAVORITE</p><h2>Nothing saved just yet.</h2><p>When something catches your eye, save it here and find it again whenever you like.</p><a class="button button-primary" href="{% url 'products_list' %}">Explore the collection <span>&#8594;</span></a></section>
+  {% endif %}
+</main>
+<footer class="site-footer"><a class="brand footer-brand" href="{% url 'products_list' %}"><span class="brand-mark">e</span> everyday<span class="brand-light">goods</span></a><span>Made for the everyday moments.</span><a class="back-top" href="{% url 'products_list' %}">Back to shop &#8594;</a></footer>
+</body>
+</html>

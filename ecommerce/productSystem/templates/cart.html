@@ -1,0 +1,98 @@
+{% load static %}<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your cart — Everyday Goods</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'css/product.css' %}" />
+  </head>
+  <body>
+    {% include 'partials/toasts.html' %}
+    <header class="topbar">
+      <a class="brand" href="{% url 'products_list' %}"
+        ><span class="brand-mark">e</span> everyday<span class="brand-light">goods</span></a
+      ><a class="bag-link" href="{% url 'products_list' %}">Continue shopping ←</a>
+    </header>
+    <main class="cart-page">
+      <a class="back-link" href="{% url 'products_list' %}">← Keep browsing</a>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span> YOUR GOOD FINDS</p>
+          <h1>Your cart</h1>
+        </div>
+        <p class="item-count">{{ cart_count }} <span>items</span></p>
+      </div>
+      {% if items %}
+      <div class="cart-layout">
+        <div class="cart-items">
+          {% for item in items %}
+          <article class="cart-item">
+            <a class="cart-thumb" href="{% url 'product_detail' item.product.pk %}"
+              >{% if item.product.image %}<img
+                src="{{ item.product.image.url }}"
+                alt="{{ item.product.name }}" />{% else %}<img
+                src="https://placehold.co/240x200/E8EDE4/49634A?text={{ item.product.name|urlencode }}"
+                alt="{{ item.product.name }}" />{% endif %}</a
+            >
+            <div class="cart-item-copy">
+              <h2>
+                <a href="{% url 'product_detail' item.product.pk %}">{{ item.product.name }}</a>
+              </h2>
+              <p>₦{{ item.product.price|floatformat:2 }} each</p>
+              <form
+                class="quantity-form"
+                method="post"
+                action="{% url 'cart_update' item.product.pk %}">
+                {% csrf_token %}<label for="quantity-{{ item.product.pk }}">Qty</label
+                ><input
+                  id="quantity-{{ item.product.pk }}"
+                  name="quantity"
+                  type="number"
+                  min="0"
+                  max="{{ item.product.quantity }}"
+                  value="{{ item.quantity }}" /><button class="text-button" type="submit">
+                  Update
+                </button>
+              </form>
+            </div>
+            <div class="cart-item-end">
+              <strong>₦{{ item.subtotal|floatformat:2 }}</strong>
+              <form method="post" action="{% url 'cart_remove' item.product.pk %}">
+                {% csrf_token %}<button class="text-button remove-button" type="submit">
+                  Remove
+                </button>
+              </form>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+        <aside class="cart-summary">
+          <p>ORDER SUMMARY</p>
+          <div><span>Subtotal</span><strong>₦{{ total|floatformat:2 }}</strong></div>
+          <small>Delivery and payment can be arranged when you contact us.</small
+          ><a class="button button-primary checkout-button" href="{% url 'products_list' %}"
+            >Continue shopping <span>→</span></a
+          >
+        </aside>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <span class="empty-icon">✳</span>
+        <h3>Your cart is waiting for something good.</h3>
+        <p>Explore the collection and add a favorite.</p>
+        <a class="button button-primary" href="{% url 'products_list' %}"
+          >Browse products <span>→</span></a
+        >
+      </div>
+      {% endif %}
+    </main>
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="{% url 'products_list' %}"
+        ><span class="brand-mark">e</span> everyday<span class="brand-light">goods</span></a
+      ><span>Made for the everyday moments.</span>
+    </footer>
+  </body>
+</html>
